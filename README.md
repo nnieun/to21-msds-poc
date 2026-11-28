@@ -8,9 +8,9 @@
 
 MSDS(물질안전보건자료) PDF → TO21 스키마 v0.6 JSON → 법 기준 정합성 판정 → 사람이 근거를 보고 확정
 
-### 🔗 [온프레미스 배포 데모 바로가기](https://lvmekacquif8wh-8080.proxy.runpod.net/)
+### 🖥 로컬 GPU 서버 한 대에 Docker compose로 배포
 
-<sub>Apache · 앱 · DB · vLLM을 한 대의 GPU 서버에 올린 시연 서버입니다 (Basic 인증, 외부 API 없음)</sub>
+<sub>Apache · 앱 · 글자추출 API · OCR 워커 · DB · vLLM을 GPU 서버(H100 80GB) 한 대에 컨테이너로 올립니다 (Basic 인증, 외부 API 없음)</sub>
 
 ![Python](https://img.shields.io/badge/Python-3.11~3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -36,7 +36,7 @@ MSDS(물질안전보건자료) PDF → TO21 스키마 v0.6 JSON → 법 기준 �
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | **최정민<br>(팀장)** | **주세환** | **윤아영** | **김나경** | **최태순** | **김우진** |
 | [@sunub](https://github.com/sunub) | [@steve0joo](https://github.com/steve0joo) | [@azeroo0](https://github.com/azeroo0) | [@nnieun](https://github.com/nnieun) | [@HwangSoon96](https://github.com/HwangSoon96) | [@JINI1018](https://github.com/JINI1018) |
-| <sub>전처리·OCR<br>추출<br>프론트엔드</sub> | <sub>추출<br>모델·평가<br>파인튜닝</sub> | <sub>PM<br>프론트엔드<br>정합성 엔진</sub> | <sub>전처리·OCR<br>추출 백엔드<br>문서·데이터</sub> | <sub>온프레미스 배포<br>정합성 백엔드<br>문서·데이터</sub> | <sub>PM<br>정합성 엔진<br>모델·평가<br>파인튜닝</sub> |
+| <sub>전처리·OCR<br>추출<br>프론트엔드</sub> | <sub>추출<br>모델·평가<br>파인튜닝</sub> | <sub>PM<br>프론트엔드<br>정합성 엔진</sub> | <sub>전처리·OCR<br>추출 백엔드<br>온프레미스 배포</sub> | <sub>온프레미스 배포<br>정합성 백엔드<br>문서·데이터</sub> | <sub>PM<br>정합성 엔진<br>모델·평가<br>파인튜닝</sub> |
 
 </div>
 
@@ -135,12 +135,13 @@ MSDS는 화학제품을 거래할 때 반드시 따라붙는 문서입니다. �
 | 전처리·OCR | 쪽 이미지, 텍스트층, 표 복원, 품질 점검 | sunub, nnieun |
 | 추출 | 항별 프롬프트, 모델 호출, 입력 계약, 항별 실험 | sunub, steve0joo |
 | 정합성 엔진 | 규칙표, 혼합물 분류 계산, 15항 규제 판정, 오류 주입 시험 | JINI1018, azeroo0 |
-| 추출 백엔드 | 추출 API, 작업 큐와 워커, 추출 결과 저장 | nnieun |
+| 추출 백엔드 | 추출 API, DB 작업 대기열과 GPU 워커, 추출 결과 저장 | nnieun |
 | 정합성 백엔드 | 판정 API, 판정·설명 저장, 지식DB 연결 | HwangSoon96 |
 | 프론트엔드 | 업로드, 추출 확인, 검수 화면 | azeroo0, sunub |
 | 모델·평가 | 모델 서빙, 채점 | JINI1018, steve0joo |
 | 파인튜닝 | 교사 라벨로 학습 데이터 만들기, QLoRA 학습·평가 | JINI1018, steve0joo |
-| 온프레미스 배포 | Docker compose, RunPod Pod 구성, 폐쇄망 반입 | HwangSoon96 |
+| 온프레미스 배포 | 로컬 GPU 서버용 Docker compose, 부하 시험, 폐쇄망 반입 | nnieun |
+| 시연 서버(초기) | Docker 없는 RunPod Pod 구성(venv + 프로세스) | HwangSoon96 |
 | PM | 일정·범위 관리, 기획, 결정 기록, 팀 조율 | JINI1018, azeroo0 |
 | 문서·데이터 | 방법 정리, 작업 기록, 골드·실버 데이터 | HwangSoon96, nnieun |
 
@@ -150,12 +151,12 @@ MSDS는 화학제품을 거래할 때 반드시 따라붙는 문서입니다. �
 |---|---|
 | **백엔드** | Python 3.11~3.12, uv, FastAPI 0.162, Uvicorn, psycopg 3 + 커넥션 풀, jsonschema(TO21 스키마 검증), PyYAML, openpyxl |
 | **PDF·OCR** | PyMuPDF(쪽 이미지·텍스트층), PaddleOCR 3.2 + PaddlePaddle GPU(CUDA 12.9), Docling(표 복원), onnxruntime-gpu |
-| **모델 서빙** | vLLM 0.32, Qwen3.6-35B-A3B-FP8, OpenAI 호환 API(`openai` SDK로 호출), RunPod GPU |
+| **모델 서빙** | vLLM 0.32, Qwen3.6-35B-A3B-FP8, OpenAI 호환 API(`openai` SDK로 호출), 로컬 GPU(H100 80GB) |
 | **파인튜닝** | LoRA·QLoRA(`finetune/`) |
 | **정답 초안(개발 전용)** | GPT, Claude로 만든 실버 JSON을 사람이 검수해 골드로 확정. 폐쇄망에는 들어가지 않습니다 |
 | **프론트엔드** | Next.js 16, React 19, TypeScript 5.9, Tailwind CSS 4, TanStack Query, React Hook Form + Zod, pdf.js, pnpm, Node 24 |
 | **DB** | PostgreSQL 16 (지식DB `kdb`, 서비스 `msds_service`), TO21 HTODB(SQL Server mdf)를 PostgreSQL로 적재 |
-| **배포** | Docker Compose, Apache httpd 2.4, RunPod Pod(venv + 프로세스) |
+| **배포** | Docker Compose(로컬 GPU 서버 한 대), NVIDIA Container Toolkit, Apache httpd 2.4 |
 | **시험** | pytest(백엔드), `node --test`(프론트엔드), Makefile |
 
 ## 🏗 아키텍처
@@ -188,16 +189,38 @@ AI는 읽고 설명만 하고, 판정은 규칙 엔진이 내고, 확정은 사�
 
 - 요청은 web, app, extract-api 순으로 내려가고, 오래 걸리는 추출은 DB 작업 큐를 거쳐 worker가 처리합니다.
 - 모델 호출은 전부 `model_gate`를 지납니다. 동시 상한과 타임아웃을 한곳에서 관리하기 위해서입니다.
-- Docker를 못 쓰는 RunPod Pod에서는 compose 대신 `deploy/runpod/app/` 방식으로 같은 구성을 venv와 프로세스로 한 Pod 안에 올립니다(포트만 vLLM 8000, 글자추출 API 8001, PostgreSQL 5433으로 다릅니다).
 - 그림 원본은 [docs/images/](docs/images)의 SVG입니다.
 
-### 배포 구성 (RunPod Pod 한 대)
+### 배포 아키텍처 (로컬 GPU 서버 한 대)
 
-시연 서버는 RunPod Pod 한 대에 Apache, 앱, 글자추출 API·OCR 워커, vLLM, PostgreSQL을 모두 올린 구성입니다. GPU 한 장을 vLLM(72%)과 OCR 워커가 나눠 쓰고, 모델 호출은 Pod 안(127.0.0.1)에서만 일어납니다.
+처음에는 Docker를 쓸 수 없는 RunPod Pod에 venv와 프로세스로 올렸지만, 지금은 **회사 GPU 서버 한 대**를 가정하고 Docker compose로 배포합니다. H100 80GB 한 장을 vLLM과 OCR 워커가 나눠 쓰고, 추출 작업은 PostgreSQL 대기열로 넘깁니다. 바깥에 열리는 포트는 Apache(8080) 하나뿐이고 모델 호출은 compose 네트워크 안에서 끝납니다.
 
 <p align="center">
-  <img src="docs/images/deployment.png" alt="배포 구성: RunPod Pod 한 대 안의 Apache, app, 글자추출 API, OCR 워커, vLLM, PostgreSQL과 GPU 공유" width="100%">
+  <img src="deploy/compose/architecture.png" alt="배포 아키텍처: GPU 서버 한 대(H100 80GB)의 Docker compose 네트워크 안에 Apache, app, extract-api, PostgreSQL, vLLM, OCR 워커" width="100%">
 </p>
+
+| 컨테이너 | 하는 일 |
+|---|---|
+| `web` | Apache httpd. Basic 인증과 프록시, 화면 정적 파일 서빙. **밖으로 열리는 건 이것뿐(:8080)** |
+| `app` | FastAPI(:8020). 전처리 풀, 추출 풀(문서 1건씩), `model_gate`(동시 8), 판정 로직과 LLM 설명 |
+| `extract-api` | 글자추출 API(:8001). 업로드를 받아 PostgreSQL 작업표에 넣고 바로 응답 |
+| `ocr-worker × N` | PaddleOCR + Docling GPU 워커. `SKIP LOCKED`로 작업을 하나씩 가져감(워커당 약 2GB) |
+| `vllm` | Qwen3.6-35B-A3B-FP8 서빙(:8000, 밖으로 열지 않음). GPU 메모리 0.72(약 59.5GB), `max-num-seqs 8` |
+| `db` | PostgreSQL 16. 지식DB(`kdb`)와 서비스 DB(`msds_service`), 작업 대기열 |
+| `migrate`, `ocr-models` | 첫 기동에 한 번만 도는 서비스 DB 스키마 생성, OCR 모델 내려받기 |
+
+기본 구성(`compose.yaml`)은 OCR 없이 PDF 글자층으로 돌고, `compose.ocr.yaml`을 겹치면 extract-api와 OCR 워커가 켜집니다. 2026-11-08에 H100 80GB 한 대에서 실제로 띄워 PDF 48건을 한꺼번에 넣어도 추출 실패가 없었고(시간당 약 105건), 부하 중 GPU 메모리는 최대 74GB였습니다. 자세한 순서는 [deploy/compose/README.md](deploy/compose/README.md), 측정 결과는 [PERF_RESULTS.md](deploy/compose/PERF_RESULTS.md)에 있습니다.
+
+<details>
+<summary>이전 RunPod 시연 서버 구성 보기</summary>
+
+RunPod Pod는 Docker를 쓸 수 없어 [deploy/runpod/](deploy/runpod) 방식으로 같은 구성을 venv와 프로세스로 한 Pod 안에 올렸습니다(포트만 vLLM 8000, 글자추출 API 8001, PostgreSQL 5433으로 다릅니다).
+
+<p align="center">
+  <img src="docs/images/deployment.png" alt="이전 배포 구성: RunPod Pod 한 대 안의 Apache, app, 글자추출 API, OCR 워커, vLLM, PostgreSQL과 GPU 공유" width="100%">
+</p>
+
+</details>
 
 ### 코드 구조
 
@@ -440,9 +463,8 @@ make test                 # 백엔드와 프론트엔드 시험
 
 | 환경 | 방법 |
 |---|---|
-| Docker가 되는 서버 | [deploy/compose/README.md](deploy/compose/README.md). DB, vLLM, API, 워커, Apache를 compose 한 벌로 띄웁니다 |
-| RunPod Pod | Pod는 Docker를 쓸 수 없어 [deploy/runpod/README.md](deploy/runpod/README.md)의 venv + 프로세스 방식을 씁니다. vLLM은 `scripts/pod_up.py`로 올립니다 |
-| 시연 서버 (온프레미스 배포) | [https://lvmekacquif8wh-8080.proxy.runpod.net/](https://lvmekacquif8wh-8080.proxy.runpod.net/). RunPod Pod 한 대에 Apache, 앱, DB, vLLM을 모두 올려 회사 GPU 서버 한 대를 대신합니다. 앱에서 모델까지 호출이 Pod 안에서 끝나고 외부 API는 쓰지 않습니다 |
+| **로컬 GPU 서버 (기본)** | [deploy/compose/README.md](deploy/compose/README.md). NVIDIA GPU 48GB 이상, Docker + NVIDIA Container Toolkit이 있는 서버 한 대에 DB, vLLM, API, OCR 워커, Apache를 compose 한 벌로 띄웁니다. OCR까지 켜려면 `GPU_UTIL=0.72 docker compose -f compose.yaml -f compose.ocr.yaml up -d` |
+| RunPod Pod (이전 시연 서버) | Pod는 Docker를 쓸 수 없어 [deploy/runpod/README.md](deploy/runpod/README.md)의 venv + 프로세스 방식을 썼습니다. vLLM은 `scripts/pod_up.py`로 올립니다 |
 | 폐쇄망 | `uv export --no-dev`로 만든 Python 패키지 묶음과 화면 빌드 결과만 반입합니다. 폐쇄망에서 npm을 설치하지 않습니다 |
 
 compose는 2026-11-08에 GPU 서버(H100 80GB) 한 대에서 실제로 빌드·기동해 PDF 추출과 판정까지 확인했습니다. 측정 결과는 [deploy/compose/PERF_RESULTS.md](deploy/compose/PERF_RESULTS.md)에 있습니다.
